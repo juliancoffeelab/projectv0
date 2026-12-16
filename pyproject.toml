@@ -1,0 +1,79 @@
+[project]
+name = "project-v0"
+version = "0.1.0"
+description = "Board-first lecture video with a separate presenter head panel"
+authors = [{ name = "juliancoffee", email = "lightdarkdaughter@gmail.com" }]
+requires-python = ">=3.13"
+dependencies = [
+    "coremltools>=9.0; sys_platform == 'darwin'",
+    "numpy>=1.26,<2.4",
+    "opencv-contrib-python>=4.10,<5",
+    "pillow>=10",
+    "pydantic>=2.12,<3",
+    "torch==2.9.1",
+    "torchvision==0.24.1",
+    "ultralytics==8.3.200",
+]
+
+[project.scripts]
+trace-run = "project_v0.trace_run:main"
+live-run = "project_v0.live_run:main"
+batch-run = "project_v0.batch_run:main"
+trace-render = "project_v0.experiments.render:main"
+trace-labelled-video = "project_v0.experiments.labelled_video:main"
+trace-retry-planning = "project_v0.experiments.retry_planning:main"
+evaluation-adapter = "project_v0.experiments.evaluation_adapter:main"
+
+[project.optional-dependencies]
+export = [
+    "matplotlib>=3.8",
+    "scipy>=1.11",
+    "pandas>=2",
+    "seaborn>=0.13",
+    "requests>=2.31",
+    "tqdm>=4.64",
+    "psutil>=5.9",
+    "thop>=0.1.1",
+    "gitpython>=3",
+    "ipython>=8",
+    "PyYAML>=6",
+    "setuptools==80.9.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = ["mypy>=2.4.0", "pytest>=9.1.1", "ruff>=0.16.10"]
+
+[tool.ruff]
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.13"
+files = ["src"]
+warn_unused_configs = true
+check_untyped_defs = true
+strict = true
+disallow_any_explicit = true
+enable_error_code = ["explicit-override"]
+
+[[tool.mypy.overrides]]
+module = ["ultralytics.*", "coremltools.*"]
+ignore_missing_imports = true
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu", marker = "sys_platform == 'linux'" }
+torchvision = { index = "pytorch-cpu", marker = "sys_platform == 'linux'" }
+
+[tool.uv]
+override-dependencies = ["opencv-python; sys_platform == 'never'"]
